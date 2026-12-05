@@ -1,4 +1,5 @@
 import ipaddress
+
 seen = set()
 invalid = 0
 duplicates = 0
@@ -8,8 +9,12 @@ with open("ips.txt") as f:
         text = line.strip()
         if not text:
             continue
+
         try:
-          ip = ipaddress.ip_address(text)
+            if "/" in text:
+                ip = ipaddress.ip_network(text, strict=False)
+            else:
+                ip = ipaddress.ip_address(text)
         except ValueError:
           print(f"Line {line_number}: INVALID {text}")
           invalid += 1
@@ -23,4 +28,5 @@ with open("ips.txt") as f:
         seen.add(ip)
         scope = "private" if ip.is_private else "public"
         print(f"Line {line_number}: IPv{ip.version} {ip} ({scope})")
+
 print(f"Unique: {len(seen)}, Invalid IPs: {invalid}, Duplicates: {duplicates}")
