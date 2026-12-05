@@ -25,6 +25,7 @@ with open("ips.txt") as f:
             duplicates += 1
             continue
 
+
         seen.add(ip)
         scope = "private" if ip.is_private else "public"
         print(f"Line {line_number}: IPv{ip.version} {ip} ({scope})")
