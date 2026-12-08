@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Generate PAN-OS (Panorama) CLI commands to add IPs to the malicious IP address group."""
+
+import ipaddress
+import re
+from datetime import date
+
+DEVICE_GROUP = "edge-fw"
+ADDRESS_GROUP = "OH-Malicious-IPs-Block"
+TAG = "Malicious-IP"
+
+IP_PATTERN = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+
+
+def main():
+    print("What addresses do you need to add to the Malicious IP List?")
+    print("(One per line. Press Enter on a blank line when done.)")
+
+    ips = []
+    while True:
+        line = input("> ").strip()
+        if not line:
+            break
+        # Pull out any IPs in the line, so pasted alert text works too
+        found = IP_PATTERN.findall(line)
+        if not found:
+            print(f"  No IP address found in: {line}")
+            continue
+        for ip in found:
+            try:
+                ipaddress.IPv4Address(ip)
+            except ValueError:
+                print(f"  Not a valid IPv4 address, skipped: {ip}")
+                continue
+            if ip in ips:
+                print(f"  Duplicate, skipped: {ip}")
+            else:
+                ips.append(ip)
+
+    if not ips:
+        print("No addresses entered. Nothing to generate.")
+        return
+
+    today = date.today().isoformat()
+    lines = []
+    for ip in ips:
+        lines.append(
+            f"set device-group {DEVICE_GROUP} address MAL-{ip} tag {TAG} "
+            f'description "Malicious IP - added {today}" ip-netmask {ip}/32'
+        )
+    for ip in ips:
+        lines.append(
+            f"set device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP} static MAL-{ip}"
+        )
+
+    print(f"\n{len(ips)} address(es). Paste in config mode, then verify, commit, and push.")
+    print("---------- copy below this line ----------")
+    print("\n".join(lines))
+    print("---------- copy above this line ----------")
+    print(f"Verify with: show device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP}")
+
+
+if __name__ == "__main__":
+    main()
