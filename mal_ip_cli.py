@@ -64,11 +64,11 @@ def main():
             f"set device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP} static MAL-{ip}"
         )
  
-    print(f"\n{len(ips)} address(es). Paste in config mode, then verify, commit, and push.")
+    print(f"\n{len(ips)} address(es). Paste in config mode, then verify, commit, and push.\n")
     print("---------- copy below this line ----------")
     print("\n".join(lines))
     print("---------- copy above this line ----------")
-    print(f"Verify with: show device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP}")
+    print(f"\nVerify with: show device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP}")
  
  
 if __name__ == "__main__":
