@@ -21,8 +21,8 @@ def refang(text):
  
  
 def main():
-    print("What addresses do you need to add to the Malicious IP List?")
-    print("(One per line. Press Enter on a blank line when done.)")
+    print("\nWhat addresses do you need to add to the Malicious IP List?")
+    print("\n(One per line. Press Enter on a blank line when done.)")
  
     ips = []
     while True:
@@ -32,24 +32,24 @@ def main():
         # Pull out any IPs in the line, so pasted alert text works too
         found = IP_PATTERN.findall(refang(line))
         if not found:
-            print(f"  No IP address found in: {line}")
+            print(f"  \nNo IP address found in: {line}")
             continue
         for ip in found:
             try:
                 addr = ipaddress.IPv4Address(ip)
             except ValueError:
-                print(f"  Not a valid IPv4 address, skipped: {ip}")
+                print(f"  \nNot a valid IPv4 address, skipped: {ip}")
                 continue
             if not addr.is_global:
-                print(f"  Private/reserved address, skipped: {ip}")
+                print(f"  \nPrivate/reserved address, skipped: {ip}")
                 continue
             if ip in ips:
-                print(f"  Duplicate, skipped: {ip}")
+                print(f"  \nDuplicate, skipped: {ip}")
             else:
                 ips.append(ip)
  
     if not ips:
-        print("No addresses entered. Nothing to generate.")
+        print("\nNo addresses entered. Nothing to generate.")
         return
  
     today = date.today().isoformat()
@@ -64,11 +64,11 @@ def main():
             f"set device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP} static MAL-{ip}"
         )
  
-    print(f"\n{len(ips)} address(es). Paste in config mode, then verify, commit, and push.")
+    print(f"\n{len(ips)} address(es). Paste in config mode, then verify, commit, and push.\n")
     print("---------- copy below this line ----------")
     print("\n".join(lines))
     print("---------- copy above this line ----------")
-    print(f"Verify with: show device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP}")
+    print(f"\nVerify with: show device-group {DEVICE_GROUP} address-group {ADDRESS_GROUP}")
  
  
 if __name__ == "__main__":
